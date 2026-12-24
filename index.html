@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home-sewn hoodies and sweatpants</title>
-<meta name="claude:search" content="A small online clothing shop page for home-sewn hoodies, sweatpants and zip-up hoodies. Visitors pick a size and colour and add items to a cart and check out by email. It has a yellow and brown look with a drawn sunflower field background.">
+<meta name="claude:search" content="A small online clothing shop page for home-sewn hoodies, sweatpants and zip-up hoodies. Visitors pick a size and colour and add items to a cart and check out by email. It has a teal, terracotta and sage look with a drawn sunflower field background.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap">
 <style>
 :root{color-scheme:light;--bg:#ffefb8;--card:#fffdf0;--ink:#3b2412;--thread:#c98a00;--btn:#6b3e14;--on:#fff3c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -79,6 +79,13 @@ nav{gap:8px;padding:6px 10px}
 article{padding:14px}
 .stepper button{min-width:36px;padding:8px}
 }
+:root:root{--bg:#e9f1ec;--card:#fbfdfb;--ink:#163534;--thread:#c2603d;--btn:#1f5c5a;--on:#fff}
+@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#0f2423;--card:#18302f;--ink:#e8f3ee;--thread:#e58b68;--btn:#86d3c6;--on:#0f2423}}
+:root:root[data-theme="dark"]{--bg:#0f2423;--card:#18302f;--ink:#e8f3ee;--thread:#e58b68;--btn:#86d3c6;--on:#0f2423}
+nav,#home>p:last-child{background:#173f3e;color:#f2f8f4}
+#cartlink{background:#a9472a;color:#fff}
+.about{background:var(--card);max-width:46ch;margin:28px auto 0;padding:14px 22px;border-radius:28px;border:2px dashed var(--thread);text-align:center}
+body[data-page="products"] .about{display:none}
 </style>
 </head>
 <body>
@@ -87,6 +94,12 @@ article{padding:14px}
 <div id="home">
 <h1>Hoodies and sweats, sewn at home.</h1>
 <p>Choose your piece, size and colour, then add it to your cart. Check out to send your order by email.</p>
+<div class="about">
+<p>Welcome to Sewn@Home, where cosy begins with a needle, a thread and a little bit of love. 🧵</p>
+<p>Our clothes are sewn at home, made for slow mornings, quick errands and curled-up evenings.</p>
+<p>Pull on a snuggly <strong>hoodie</strong>, slip into comfy <strong>sweatpants</strong>, or zip up a <strong>zip-up hoodie</strong> when the air turns crisp.</p>
+<p>Pick your size, choose a colour that feels like you, whether you’re feeling bright and bold or calm and classic, and we’ll take it from there. 💛</p>
+</div>
 <button type="button" class="hero-btn" onclick="location.hash='products'">Shop now</button>
 <div class="stitch"></div>
 <div class="grid" id="grid"></div>
@@ -104,6 +117,7 @@ article{padding:14px}
 <h2>Your cart</h2>
 <div id="items"></div>
 <p aria-live="polite"><strong id="total"></strong></p>
+<label style="display:block;margin-bottom:12px">What should we call you? <input id="name" type="text" maxlength="40" autocomplete="given-name" style="display:block;width:100%"></label>
 <button type="button" id="checkout">Checkout</button>
 <p id="note" hidden>Your email app should open. Press send there to place your order. If nothing opens, email your list to <a id="emaillink" target="_blank" href="mailto:sewnathome.shop@gmail.com">sewnathome.shop@gmail.com</a>.</p>
 <p><a href="#products">Continue shopping</a></p>
@@ -143,7 +157,7 @@ const count = () => cart.reduce((n, i) => n + i.qty, 0);
 
 function orderHref() {
   const lines = cart.map(i => `${i.qty} x ${i.name}, size ${i.size}, ${i.colour}`).join("\n");
-  const body = `Hi! I’d like to order:\n\n${lines}\n\nTotal items: ${count()}`;
+  const body = `Hi! I’d like to order:\n\n${lines}\n\nTotal items: ${count()}\nName: ${$("name").value.trim()}`;
   return `mailto:${EMAIL}?subject=${encodeURIComponent("Order from " + SHOP)}&body=${encodeURIComponent(body)}`;
 }
 
@@ -197,6 +211,7 @@ $("items").addEventListener("click", e => {
 });
 
 $("checkout").addEventListener("click", () => {
+  if (!$("name").value.trim()) { $("name").placeholder = "Please add your name"; $("name").focus(); return; }
   const a = document.createElement("a");
   a.href = orderHref();
   a.target = "_blank";
@@ -218,6 +233,11 @@ function route() {
   page.classList.add("in");
 }
 addEventListener("hashchange", route);
+try { $("name").value = localStorage.getItem("name") || ""; } catch (e) {}
+$("name").addEventListener("input", () => {
+  try { localStorage.setItem("name", $("name").value); } catch (e) {}
+  $("emaillink").href = orderHref();
+});
 draw();
 route();
 </script>
